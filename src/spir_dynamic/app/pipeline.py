@@ -25,6 +25,10 @@ from spir_dynamic.extraction.output_schema import (
     make_empty_row,
     row_from_dict,
 )
+from spir_dynamic.extraction.description_attributes import (
+    DescriptionAttributes,
+    extract_description_attributes,
+)
 from spir_dynamic.extraction.plant_name_filter import (
     strip_plant_names,
     strip_plant_names_in_columns,
@@ -259,6 +263,9 @@ def extract_output_rows(
     # DESCRIPTION + MODEL + MAKE (runs after 4d so MAKE/MODEL are clean)
     _apply_equipment_row_fields(output_rows)
 
+    # Step 4f: SIZE / WEIGHT / TYPE, read from DESCRIPTION OF PARTS
+    _apply_description_attributes(output_rows)
+
     # Steps 4c + 5 (Planning Plant, currency) — per job, see docstring
     if job_steps is not None:
         job_steps(output_rows)
@@ -375,6 +382,29 @@ def _apply_equipment_row_fields(rows: list[list]) -> None:
             joined = ",".join(p for p in parts if p)
             if joined:
                 row[new_desc_col] = joined
+
+
+def _apply_description_attributes(rows: list[list]) -> None:
+    """
+    Fill SIZE, WEIGHT and TYPE from each row's DESCRIPTION OF PARTS.
+
+    Writes only those three cells. Large files repeat the same few descriptions
+    over thousands of tags, so each distinct description is parsed once.
+    """
+    desc_col = CI.get("DESCRIPTION OF PARTS")
+    targets = (CI.get("SIZE"), CI.get("WEIGHT"), CI.get("TYPE"))
+    if desc_col is None or any(c is None for c in targets):
+        return
+
+    parsed: dict[str, DescriptionAttributes] = {}
+    for row in rows:
+        desc = row[desc_col]
+        if not isinstance(desc, str):
+            continue
+        if desc not in parsed:
+            parsed[desc] = extract_description_attributes(desc)
+        for col, value in zip(targets, parsed[desc]):
+            row[col] = value
 
 
 def _apply_currency_conversion(
