@@ -45,6 +45,10 @@ OUTPUT_COLUMNS: list[dict] = [
 
     # -- Part data --
     {"col": "DESCRIPTION OF PARTS",     "field": "desc",        "default": None, "width": 50},
+    # SIZE / WEIGHT / TYPE are read from the description (description_attributes)
+    {"col": "SIZE",                     "field": "desc_size",   "default": None, "width": 18},
+    {"col": "WEIGHT",                   "field": "desc_weight", "default": None, "width": 12},
+    {"col": "TYPE",                     "field": "desc_type",   "default": None, "width": 30},
     {"col": "NEW DESCRIPTION OF PARTS", "field": "new_desc",    "default": None, "width": 60},
     {"col": "DWG NO INCL POSN NO",      "field": "dwg_no",      "default": None, "width": 42},
     {"col": "MANUFACTURER PART NUMBER", "field": "mfr_part_no", "default": None, "width": 36},

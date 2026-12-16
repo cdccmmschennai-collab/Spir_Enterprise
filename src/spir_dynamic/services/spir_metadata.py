@@ -65,6 +65,18 @@ COLUMN_METADATA: dict[str, dict] = {
         "spir_field": "MAKTX",
         "display_limit": 255,
     },
+    "SIZE": {
+        "spir_field": "NA",
+        "display_limit": 255,
+    },
+    "WEIGHT": {
+        "spir_field": "NA",
+        "display_limit": 255,
+    },
+    "TYPE": {
+        "spir_field": "NA",
+        "display_limit": 255,
+    },
     "NEW DESCRIPTION OF PARTS": {
         "spir_field": "MAKTX",
         "display_limit": 40,
